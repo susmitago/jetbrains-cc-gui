@@ -29,6 +29,25 @@ test('reformats every reference in a message', () => {
   );
 });
 
+test('reformats references whose path contains an @', () => {
+  assert.equal(
+    reformatFileLineReferences('@/proj/node_modules/@types/node/fs.d.ts#L12-24 explain'),
+    '@/proj/node_modules/@types/node/fs.d.ts (lines 12-24) explain',
+  );
+  assert.equal(
+    reformatFileLineReferences('@/go/pkg/mod/github.com/gin-gonic/gin@v1.10.0/gin.go#L7'),
+    '@/go/pkg/mod/github.com/gin-gonic/gin@v1.10.0/gin.go (lines 7)',
+  );
+  assert.equal(
+    reformatFileLineReferences(String.raw`@E:\proj\node_modules\@vue\shared\index.js#L3 and @b/Bar.java#L2-4`),
+    String.raw`@E:\proj\node_modules\@vue\shared\index.js (lines 3) and @b/Bar.java (lines 2-4)`,
+  );
+});
+
+test('stops at the first line marker when references are glued together', () => {
+  assert.equal(reformatFileLineReferences('@a/Foo.java#L1,@b/Bar.java#L2'), '@a/Foo.java (lines 1),@b/Bar.java#L2');
+});
+
 test('leaves non-line references and unrelated text unchanged', () => {
   assert.equal(reformatFileLineReferences('@/path/Foo.java'), '@/path/Foo.java');
   assert.equal(reformatFileLineReferences('Foo.java#L1'), 'Foo.java#L1');
